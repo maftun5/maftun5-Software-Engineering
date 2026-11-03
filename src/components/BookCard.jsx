@@ -4,6 +4,10 @@
 //
 // All text (title, author, page count) is rendered as React TEXT, so external
 // metadata from the APIs can never run as HTML.
+//
+// When `draggable` is true the card can be dragged onto another shelf to move
+// the book (drag-and-drop). The MoveMenu dropdown remains as a fallback.
+import { useState } from 'react';
 import { Book as BookIcon } from './icons.jsx';
 
 export default function BookCard({
@@ -15,9 +19,25 @@ export default function BookCard({
   secondaryLabel,
   onSecondary,
   footer,
+  draggable = false,
 }) {
+  const [dragging, setDragging] = useState(false);
+
+  const handleDragStart = (e) => {
+    e.dataTransfer.setData('text/plain', book.id);
+    e.dataTransfer.effectAllowed = 'move';
+    setDragging(true);
+  };
+  const handleDragEnd = () => setDragging(false);
+
   return (
-    <article className="book-card" aria-label={`Book: ${book.title}`}>
+    <article
+      className={`book-card${dragging ? ' dragging' : ''}`}
+      aria-label={`Book: ${book.title}`}
+      draggable={draggable}
+      onDragStart={draggable ? handleDragStart : undefined}
+      onDragEnd={draggable ? handleDragEnd : undefined}
+    >
       <div className="book-cover">
         {book.coverImage ? (
           <img
@@ -25,8 +45,6 @@ export default function BookCard({
             alt={`Cover of ${book.title}`}
             loading="lazy"
             onError={(e) => {
-              // If the external cover fails to load, swap to the placeholder
-              // block so the card still looks right.
               e.currentTarget.style.display = 'none';
               e.currentTarget.parentElement.classList.add('no-cover');
             }}

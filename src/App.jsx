@@ -35,6 +35,7 @@ export default function App() {
   const [lastQuery, setLastQuery] = useState('');
   const [demoOn, setDemoOn] = useState(false);
   const [failOn, setFailOn] = useState(false);
+  const [viewMode, setViewMode] = useState('cover');
 
   // Persist the library whenever it changes. This is the ONLY place we write
   // to localStorage, so we always save the validated, canonical list.
@@ -96,6 +97,9 @@ export default function App() {
   function handleMove(book, toShelf) {
     setLibrary((prev) => moveBook(prev, book.id, toShelf));
   }
+  function handleDropMove(bookId, toShelf) {
+    setLibrary((prev) => moveBook(prev, bookId, toShelf));
+  }
 
   function handleLoadSample() {
     // Loads a finished library totaling exactly 500 pages so the S2-AC2
@@ -150,8 +154,19 @@ export default function App() {
             )}
             {!loading && error && (
               <div className="status error" role="alert">
-                <strong>The search could not be completed.</strong>
-                <span>{error.message}</span>
+                <div className="error-content">
+                  <strong>The search could not be completed.</strong>
+                  <span>{error.message}</span>
+                </div>
+                {lastQuery && (
+                  <button
+                    type="button"
+                    className="btn-retry"
+                    onClick={() => handleSearch(lastQuery)}
+                  >
+                    Try Again
+                  </button>
+                )}
               </div>
             )}
             {!loading && !error && results.length === 0 && lastQuery && (
@@ -197,6 +212,26 @@ export default function App() {
           </div>
         </section>
 
+        <div className="view-toggle-bar">
+          <span className="view-toggle-label">View:</span>
+          <div className="view-toggle" role="group" aria-label="Shelf view mode">
+            <button
+              type="button"
+              className={viewMode === 'cover' ? 'active' : ''}
+              onClick={() => setViewMode('cover')}
+            >
+              Cover View
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'spine' ? 'active' : ''}
+              onClick={() => setViewMode('spine')}
+            >
+              Spine View
+            </button>
+          </div>
+        </div>
+
         <section className="shelves" aria-label="Your shelves">
           <Shelf
             title="Want to Read"
@@ -205,6 +240,8 @@ export default function App() {
             otherShelves={[SHELVES.READING, SHELVES.FINISHED]}
             onMove={handleMove}
             onRemove={handleRemove}
+            viewMode={viewMode}
+            onDropMove={handleDropMove}
           />
           <Shelf
             title="Currently Reading"
@@ -213,6 +250,8 @@ export default function App() {
             otherShelves={[SHELVES.WANT, SHELVES.FINISHED]}
             onMove={handleMove}
             onRemove={handleRemove}
+            viewMode={viewMode}
+            onDropMove={handleDropMove}
           />
           <Shelf
             title="Finished"
@@ -222,6 +261,8 @@ export default function App() {
             otherShelves={[SHELVES.WANT, SHELVES.READING]}
             onMove={handleMove}
             onRemove={handleRemove}
+            viewMode={viewMode}
+            onDropMove={handleDropMove}
           />
         </section>
       </main>
