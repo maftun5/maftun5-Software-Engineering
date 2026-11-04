@@ -3,11 +3,14 @@
 //   - library: the user's saved books (persisted to localStorage)
 //   - results: the current search results
 //   - loading / error / source: search status
+//   - appMode: 'classic' | 'library'  (which shelf layout to show)
+//   - viewMode: 'cover' | 'spine'     (classic sub-view)
 // Everything else is derived from these.
 import { useEffect, useMemo, useState } from 'react';
 import SearchBar from './components/SearchBar.jsx';
 import BookCard from './components/BookCard.jsx';
 import Shelf from './components/Shelf.jsx';
+import LibraryShelves from './components/LibraryShelves.jsx';
 import {
   searchBooks,
   setDemoMode,
@@ -35,6 +38,7 @@ export default function App() {
   const [lastQuery, setLastQuery] = useState('');
   const [demoOn, setDemoOn] = useState(false);
   const [failOn, setFailOn] = useState(false);
+  const [appMode, setAppMode] = useState('classic');
   const [viewMode, setViewMode] = useState('cover');
 
   // Persist the library whenever it changes. This is the ONLY place we write
@@ -112,6 +116,12 @@ export default function App() {
     }
   }
 
+  const shelfProps = {
+    onMove: handleMove,
+    onRemove: handleRemove,
+    onDropMove: handleDropMove,
+  };
+
   return (
     <div className="app">
       <header className="app-header">
@@ -124,6 +134,22 @@ export default function App() {
         </div>
 
         <div className="header-controls">
+          <div className="app-mode-toggle" role="group" aria-label="Display mode">
+            <button
+              type="button"
+              className={appMode === 'classic' ? 'active' : ''}
+              onClick={() => setAppMode('classic')}
+            >
+              Classic View
+            </button>
+            <button
+              type="button"
+              className={appMode === 'library' ? 'active' : ''}
+              onClick={() => setAppMode('library')}
+            >
+              Library Shelves View
+            </button>
+          </div>
           <label className="toggle" title="Use fixed sample data instead of calling any API">
             <input
               type="checkbox"
@@ -212,59 +238,65 @@ export default function App() {
           </div>
         </section>
 
-        <div className="view-toggle-bar">
-          <span className="view-toggle-label">View:</span>
-          <div className="view-toggle" role="group" aria-label="Shelf view mode">
-            <button
-              type="button"
-              className={viewMode === 'cover' ? 'active' : ''}
-              onClick={() => setViewMode('cover')}
-            >
-              Cover View
-            </button>
-            <button
-              type="button"
-              className={viewMode === 'spine' ? 'active' : ''}
-              onClick={() => setViewMode('spine')}
-            >
-              Spine View
-            </button>
-          </div>
-        </div>
+        {appMode === 'classic' ? (
+          <>
+            <div className="view-toggle-bar">
+              <span className="view-toggle-label">Book display:</span>
+              <div className="view-toggle" role="group" aria-label="Shelf view mode">
+                <button
+                  type="button"
+                  className={viewMode === 'cover' ? 'active' : ''}
+                  onClick={() => setViewMode('cover')}
+                >
+                  Cover View
+                </button>
+                <button
+                  type="button"
+                  className={viewMode === 'spine' ? 'active' : ''}
+                  onClick={() => setViewMode('spine')}
+                >
+                  Spine View
+                </button>
+              </div>
+            </div>
 
-        <section className="shelves" aria-label="Your shelves">
-          <Shelf
-            title="Want to Read"
-            books={wantBooks}
-            fromShelf={SHELVES.WANT}
-            otherShelves={[SHELVES.READING, SHELVES.FINISHED]}
-            onMove={handleMove}
-            onRemove={handleRemove}
-            viewMode={viewMode}
-            onDropMove={handleDropMove}
+            <section className="shelves" aria-label="Your shelves">
+              <Shelf
+                title="Want to Read"
+                books={wantBooks}
+                fromShelf={SHELVES.WANT}
+                otherShelves={[SHELVES.READING, SHELVES.FINISHED]}
+                viewMode={viewMode}
+                {...shelfProps}
+              />
+              <Shelf
+                title="Currently Reading"
+                books={readingBooks}
+                fromShelf={SHELVES.READING}
+                otherShelves={[SHELVES.WANT, SHELVES.FINISHED]}
+                viewMode={viewMode}
+                {...shelfProps}
+              />
+              <Shelf
+                title="Finished"
+                subtitle={`Total: ${finishedTotal.toLocaleString()} pages (known page counts only)`}
+                books={finishedBooks}
+                fromShelf={SHELVES.FINISHED}
+                otherShelves={[SHELVES.WANT, SHELVES.READING]}
+                viewMode={viewMode}
+                {...shelfProps}
+              />
+            </section>
+          </>
+        ) : (
+          <LibraryShelves
+            wantBooks={wantBooks}
+            readingBooks={readingBooks}
+            finishedBooks={finishedBooks}
+            finishedTotal={finishedTotal}
+            {...shelfProps}
           />
-          <Shelf
-            title="Currently Reading"
-            books={readingBooks}
-            fromShelf={SHELVES.READING}
-            otherShelves={[SHELVES.WANT, SHELVES.FINISHED]}
-            onMove={handleMove}
-            onRemove={handleRemove}
-            viewMode={viewMode}
-            onDropMove={handleDropMove}
-          />
-          <Shelf
-            title="Finished"
-            subtitle={`Total: ${finishedTotal.toLocaleString()} pages (known page counts only)`}
-            books={finishedBooks}
-            fromShelf={SHELVES.FINISHED}
-            otherShelves={[SHELVES.WANT, SHELVES.READING]}
-            onMove={handleMove}
-            onRemove={handleRemove}
-            viewMode={viewMode}
-            onDropMove={handleDropMove}
-          />
-        </section>
+        )}
       </main>
 
       <footer className="app-footer">

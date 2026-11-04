@@ -3,22 +3,29 @@
 // side-by-side on a shelf; "stacked" spines (Finished shelf) lie horizontally
 // in a pile, like a real stack of completed books. Each spine is draggable
 // and has a compact move menu (revealed on hover/focus) for accessibility.
+//
+// Spine heights and widths are deterministically derived from the book's id
+// + pageCount so they vary realistically but stay stable across renders.
 import { SHELF_LABELS } from '../libraryManager.js';
 
 const SPINE_COLORS = [
   '#8b4513', '#a0522d', '#cd5c5c', '#4a6fa5', '#2e7d32',
   '#6a4c93', '#c2410c', '#0f766e', '#b45309', '#46556b',
-  '#8b3a3a', '#3a5f8b',
+  '#8b3a3a', '#3a5f8b', '#5d4037', '#4527a0', '#ad1457',
 ];
 
-function spineColor(book) {
+function hashStr(str) {
   let hash = 0;
-  const str = book.id || book.title || '';
   for (let i = 0; i < str.length; i++) {
     hash = ((hash << 5) - hash) + str.charCodeAt(i);
     hash |= 0;
   }
-  return SPINE_COLORS[Math.abs(hash) % SPINE_COLORS.length];
+  return Math.abs(hash);
+}
+
+function spineColor(book) {
+  const str = book.id || book.title || '';
+  return SPINE_COLORS[hashStr(str) % SPINE_COLORS.length];
 }
 
 function darken(hex, amount) {
@@ -26,15 +33,28 @@ function darken(hex, amount) {
   let r = (num >> 16) & 0xff;
   let g = (num >> 8) & 0xff;
   let b = num & 0xff;
-  r = Math.max(0, Math.floor(r * (1 - amount)));
-  g = Math.max(0, Math.floor(g * (1 - amount)));
-  b = Math.max(0, Math.floor(b * (1 - amount)));
+  const factor = 1 - amount;
+  r = Math.max(0, Math.min(255, Math.floor(r * factor)));
+  g = Math.max(0, Math.min(255, Math.floor(g * factor)));
+  b = Math.max(0, Math.min(255, Math.floor(b * factor)));
   return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+}
+
+// Deterministic varied height between 120 and 190 px; wider books for longer
+// titles.  Books with more pages tend slightly taller.
+function spineDimensions(book) {
+  const h = hashStr(book.id || book.title || '');
+  const baseHeight = 130 + (h % 60);          // 130–189 px
+  const pageBoost = book.pageCount ? Math.min(20, Math.floor(book.pageCount / 50)) : 0;
+  const height = Math.min(210, baseHeight + pageBoost);
+  const width = 36 + (h % 14);                 // 36–49 px
+  return { height, width };
 }
 
 export default function BookSpine({ book, onMove, onRemove, fromShelf, otherShelves, stacked }) {
   const color = spineColor(book);
-  const dark = darken(color, 0.22);
+  const dark = darken(color, 0.25);
+  const light = darken(color, -0.08); // slight lighten for top sheen
 
   const handleDragStart = (e) => {
     e.dataTransfer.setData('text/plain', book.id);
@@ -76,10 +96,11 @@ export default function BookSpine({ book, onMove, onRemove, fromShelf, otherShel
         draggable
         onDragStart={handleDragStart}
         style={{
-          background: `linear-gradient(to right, ${dark}, ${color} 18%, ${color} 82%, ${dark})`,
+          background: `linear-gradient(to bottom, ${light}, ${color} 15%, ${color} 85%, ${dark})`,
         }}
         title={book.title}
       >
+        <span className="spine-stack-edge" aria-hidden="true" />
         <span className="spine-title-h">{book.title}</span>
         <span className="spine-dot" aria-hidden="true">&middot;</span>
         <span className="spine-author-h">{book.author}</span>
@@ -94,13 +115,17 @@ export default function BookSpine({ book, onMove, onRemove, fromShelf, otherShel
     );
   }
 
+  const { height, width } = spineDimensions(book);
+
   return (
     <div
       className="book-spine standing"
       draggable
       onDragStart={handleDragStart}
       style={{
-        background: `linear-gradient(to right, ${dark}, ${color} 12%, ${color} 88%, ${dark})`,
+        height: `${height}px`,
+        width: `${width}px`,
+        background: `linear-gradient(to right, ${dark}, ${color} 12%, ${light} 50%, ${color} 88%, ${dark})`,
       }}
       title={book.title}
     >

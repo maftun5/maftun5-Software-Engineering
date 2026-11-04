@@ -1,8 +1,12 @@
 // Shelf.jsx
-// Shows one shelf (a labeled section + books). Used for all three shelves:
-// "Want to Read", "Currently Reading", and "Finished". Supports two view
-// modes: "cover" (book cards with front covers) and "spine" (vertical book
-// spines on a wooden shelf; Finished books stack horizontally).
+// Shows one shelf as a realistic wooden cabinet panel. Used for all three
+// shelves: "Want to Read", "Currently Reading", and "Finished". Supports two
+// view modes: "cover" (book cards with front covers) and "spine" (vertical
+// book spines on a wooden shelf; Finished books stack horizontally).
+//
+// In cover view the cabinet has a warm wood interior and cards rest on a
+// visible bottom shelf board. In spine view the full cabinet is dark wood
+// with spines/stacks resting on the bottom board.
 //
 // Each shelf is a drag-and-drop target — books dragged from any shelf land
 // here. The inline MoveMenu dropdown remains as a keyboard/pointer fallback.
@@ -48,58 +52,63 @@ export default function Shelf({
 
   return (
     <section
-      className={`shelf${isSpine ? ' shelf-spine-view' : ''}${dragOver ? ' shelf-drag-over' : ''}`}
+      className={`shelf cabinet${isSpine ? ' cabinet-spine' : ''}${dragOver ? ' shelf-drag-over' : ''}`}
       aria-label={title}
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <header className="shelf-header">
+      <header className="shelf-header cabinet-header">
         <h2 className="shelf-title">{title}</h2>
         <span className="shelf-count">{books.length}</span>
       </header>
       {subtitle && <p className="shelf-subtitle">{subtitle}</p>}
 
-      {books.length === 0 ? (
-        <p className="shelf-empty">No books here yet.</p>
-      ) : isSpine ? (
-        <div className="shelf-area">
-          <div className={`spine-row${stacked ? ' spine-stacked' : ''}`}>
-            {books.map((book) => (
-              <BookSpine
-                key={book.id}
-                book={book}
-                fromShelf={fromShelf}
-                otherShelves={otherShelves}
-                onMove={onMove}
-                onRemove={onRemove}
-                stacked={stacked}
-              />
-            ))}
-          </div>
-          <div className="shelf-board" aria-hidden="true" />
-        </div>
-      ) : (
-        <div className="book-grid">
-          {books.map((book) => (
-            <BookCard
-              key={book.id}
-              book={book}
-              draggable
-              footer={
-                <MoveMenu
+      <div className="cabinet-interior">
+        {books.length === 0 ? (
+          <p className="shelf-empty">No books here yet.</p>
+        ) : isSpine ? (
+          <div className="cabinet-spine-area">
+            <div className={`spine-row${stacked ? ' spine-stacked' : ''}`}>
+              {books.map((book) => (
+                <BookSpine
+                  key={book.id}
                   book={book}
                   fromShelf={fromShelf}
                   otherShelves={otherShelves}
                   onMove={onMove}
                   onRemove={onRemove}
+                  stacked={stacked}
                 />
-              }
-            />
-          ))}
-        </div>
-      )}
+              ))}
+            </div>
+            <div className="cabinet-board" aria-hidden="true" />
+          </div>
+        ) : (
+          <div className="cabinet-cover-area">
+            <div className="book-grid">
+              {books.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  draggable
+                  footer={
+                    <MoveMenu
+                      book={book}
+                      fromShelf={fromShelf}
+                      otherShelves={otherShelves}
+                      onMove={onMove}
+                      onRemove={onRemove}
+                    />
+                  }
+                />
+              ))}
+            </div>
+            <div className="cabinet-board" aria-hidden="true" />
+          </div>
+        )}
+      </div>
     </section>
   );
 }
