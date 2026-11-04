@@ -424,7 +424,10 @@ html, body {
    (resting on the board below). The row itself sits directly above
    the board with zero gap. */
 .spine-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; min-height: 150px; }
-.spine-stacked { min-height: 0; align-items: stretch; flex-direction: column; gap: 5px; }
+/* A single pile: books stacked vertically (bottom-aligned on the board) */
+.spine-stacked { min-height: 0; align-items: stretch; flex-direction: column; gap: 4px; flex-wrap: nowrap; }
+/* Multiple piles sit side-by-side in this row */
+.stack-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; min-height: 150px; }
 
 .book-spine.standing {
   position: relative;
@@ -447,26 +450,62 @@ html, body {
 .spine-author { writing-mode: vertical-rl; text-orientation: mixed; font-size: 0.62rem; color: rgba(255,255,255,0.76); margin-top: 4px; max-height: 90px; overflow: hidden; white-space: nowrap; }
 .spine-pages { writing-mode: vertical-rl; text-orientation: mixed; font-size: 0.58rem; color: rgba(255,255,255,0.6); margin-top: 3px; }
 
-/* ---------- Horizontal finished read stack ---------- */
+/* ---------- Horizontal finished read stack ----------
+   A stacked book is a book lying flat, viewed from the spine edge.
+   Its width = the standing spine height (the book's length), and its
+   height = the standing spine width (the book's thickness). Text runs
+   horizontally along the spine. */
 .book-spine.stacked {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 8px 14px;
-  border-radius: 3px;
-  box-shadow: inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(0,0,0,0.22), 0 4px 7px rgba(0,0,0,0.44);
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.16),
+    inset 0 -1px 0 rgba(0,0,0,0.22),
+    0 3px 6px rgba(0,0,0,0.44);
   cursor: grab;
-  transition: transform 0.1s;
+  transition: transform 0.1s, box-shadow 0.1s;
+  flex-shrink: 0;
+  overflow: hidden;
 }
-.book-spine.stacked:hover { transform: translateX(6px); box-shadow: inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(0,0,0,0.22), 0 6px 11px rgba(0,0,0,0.5); }
+.book-spine.stacked:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(0,0,0,0.22), 0 6px 12px rgba(0,0,0,0.52);
+}
 .book-spine.stacked:active { cursor: grabbing; }
-.spine-stack-edge { width: 4px; align-self: stretch; background: rgba(30,15,7,0.32); border-radius: 2px; box-shadow: inset 1px 0 rgba(255,255,255,0.15); }
-.spine-title-h { font-family: var(--font-serif); font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.96); text-shadow: 0 1px 1px rgba(0,0,0,0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
-.spine-author-h { font-size: 0.72rem; color: rgba(255,255,255,0.75); white-space: nowrap; }
-.spine-pages-h { font-size: 0.68rem; color: rgba(255,255,255,0.64); white-space: nowrap; }
-.spine-dot { color: rgba(255,255,255,0.5); font-size: 0.7rem; flex-shrink: 0; }
+
+/* The page-edge texture on the left side of a lying book */
+.spine-stack-edge {
+  width: 5px;
+  align-self: stretch;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    #e8dcc4 0px, #e8dcc4 1px,
+    #c4b598 1px, #c4b598 2px,
+    #d8ccb0 2px, #d8ccb0 3px
+  );
+  border-radius: 1px;
+  box-shadow: inset -1px 0 1px rgba(0,0,0,0.2);
+}
+.spine-title-h {
+  font-family: var(--font-serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.96);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.spine-author-h { font-size: 0.58rem; color: rgba(255,255,255,0.72); white-space: nowrap; flex-shrink: 0; }
+.spine-pages-h { font-size: 0.55rem; color: rgba(255,255,255,0.6); white-space: nowrap; flex-shrink: 0; }
+.spine-dot { color: rgba(255,255,255,0.45); font-size: 0.6rem; flex-shrink: 0; }
 .spine-controls { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 20; padding-top: 4px; }
 .book-spine:hover .spine-controls, .book-spine:focus-within .spine-controls { opacity: 1; pointer-events: auto; }
 .spine-move-select { width: auto; min-width: 120px; font-size: 0.75rem; padding: 0.3rem 0.4rem; }
@@ -579,9 +618,17 @@ html, body {
 }
 .lib-spines .book-spine.standing { box-shadow: inset 1px 0 rgba(255,255,255,0.18), inset -1px 0 rgba(0,0,0,0.25), 2px 5px 8px rgba(0,0,0,0.6); }
 
-/* Stack on the bottom shelf — horizontal books, bottom-aligned */
-.lib-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-height: 130px; justify-content: flex-end; padding: 0.7rem 0.5rem 0; }
-.lib-stack .book-spine.stacked { width: min(650px, 84%); }
+/* Multiple piles on the bottom library shelf, side-by-side */
+.lib-stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+  min-height: 130px;
+  padding: 0.7rem 0.5rem 0;
+}
+/* A single pile within the library shelf */
+.lib-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; }
 .lib-empty { margin: 0; padding: 2.5rem 0.5rem; color: #cdb28c; text-align: center; font-style: italic; }
 
 /* ---------- Footer / responsive ---------- */
@@ -598,7 +645,7 @@ html, body {
   .app-mode-toggle { width: 100%; }
   .app-mode-toggle button { flex: 1; }
   .library-shelves { border-width: 8px; gap: 2rem; }
-  .lib-stack .book-spine.stacked { width: 100%; }
+  .lib-stack-row { gap: 12px; }
 }
 @media (max-width: 520px) {
   .app { padding: 1rem; }

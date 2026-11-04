@@ -90,13 +90,22 @@ export default function BookSpine({ book, onMove, onRemove, fromShelf, otherShel
   );
 
   if (stacked) {
+    // A book lying flat shows its spine as a horizontal bar. The length of
+    // the bar equals the standing spine height, and the thickness equals the
+    // standing spine width — so the proportions match a real book rotated 90°.
+    const stand = spineDimensions(book);
+    const stackWidth = stand.height;   // spine length becomes horizontal width
+    const stackHeight = stand.width;   // spine thickness becomes vertical height
+
     return (
       <div
         className="book-spine stacked"
         draggable
         onDragStart={handleDragStart}
         style={{
-          background: `linear-gradient(to bottom, ${light}, ${color} 15%, ${color} 85%, ${dark})`,
+          width: `${stackWidth}px`,
+          height: `${stackHeight}px`,
+          background: `linear-gradient(to right, ${dark}, ${color} 14%, ${light} 50%, ${color} 86%, ${dark})`,
         }}
         title={book.title}
       >

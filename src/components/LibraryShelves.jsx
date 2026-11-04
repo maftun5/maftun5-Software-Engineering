@@ -15,6 +15,19 @@ import BookSpine from './BookSpine.jsx';
 import { Trash } from './icons.jsx';
 import { SHELVES, SHELF_LABELS } from '../libraryManager.js';
 
+// Maximum books per horizontal pile. Additional piles are created side-by-side
+// so the shelf grows horizontally (like a real library) rather than infinitely
+// downward.
+const MAX_STACK = 6;
+
+function chunkBooks(books, size) {
+  const chunks = [];
+  for (let i = 0; i < books.length; i += size) {
+    chunks.push(books.slice(i, i + size));
+  }
+  return chunks;
+}
+
 function ShelfRow({ shelfKey, label, count, subtitle, children, onDropMove }) {
   const [dragOver, setDragOver] = useState(false);
 
@@ -135,17 +148,21 @@ export default function LibraryShelves({
         {finishedBooks.length === 0 ? (
           <p className="lib-empty">No books here yet.</p>
         ) : (
-          <div className="lib-stack">
-            {finishedBooks.map((book) => (
-              <BookSpine
-                key={book.id}
-                book={book}
-                fromShelf={SHELVES.FINISHED}
-                otherShelves={[SHELVES.WANT, SHELVES.READING]}
-                onMove={onMove}
-                onRemove={onRemove}
-                stacked
-              />
+          <div className="lib-stack-row">
+            {chunkBooks(finishedBooks, MAX_STACK).map((pile, pi) => (
+              <div className="lib-stack" key={pi}>
+                {pile.map((book) => (
+                  <BookSpine
+                    key={book.id}
+                    book={book}
+                    fromShelf={SHELVES.FINISHED}
+                    otherShelves={[SHELVES.WANT, SHELVES.READING]}
+                    onMove={onMove}
+                    onRemove={onRemove}
+                    stacked
+                  />
+                ))}
+              </div>
             ))}
           </div>
         )}

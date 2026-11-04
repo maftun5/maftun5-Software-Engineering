@@ -16,6 +16,18 @@ import BookSpine from './BookSpine.jsx';
 import { Trash } from './icons.jsx';
 import { SHELF_LABELS } from '../libraryManager.js';
 
+// Maximum books per horizontal pile in the Finished cabinet. Extra piles are
+// placed side-by-side so the shelf grows horizontally, not infinitely tall.
+const MAX_STACK = 6;
+
+function chunkBooks(books, size) {
+  const chunks = [];
+  for (let i = 0; i < books.length; i += size) {
+    chunks.push(books.slice(i, i + size));
+  }
+  return chunks;
+}
+
 export default function Shelf({
   title,
   subtitle,
@@ -70,19 +82,39 @@ export default function Shelf({
           <p className="shelf-empty">No books here yet.</p>
         ) : isSpine ? (
           <div className="cabinet-spine-area">
-            <div className={`spine-row${stacked ? ' spine-stacked' : ''}`}>
-              {books.map((book) => (
-                <BookSpine
-                  key={book.id}
-                  book={book}
-                  fromShelf={fromShelf}
-                  otherShelves={otherShelves}
-                  onMove={onMove}
-                  onRemove={onRemove}
-                  stacked={stacked}
-                />
-              ))}
-            </div>
+            {stacked ? (
+              <div className="stack-row">
+                {chunkBooks(books, MAX_STACK).map((pile, pi) => (
+                  <div className="spine-row spine-stacked" key={pi}>
+                    {pile.map((book) => (
+                      <BookSpine
+                        key={book.id}
+                        book={book}
+                        fromShelf={fromShelf}
+                        otherShelves={otherShelves}
+                        onMove={onMove}
+                        onRemove={onRemove}
+                        stacked={stacked}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="spine-row">
+                {books.map((book) => (
+                  <BookSpine
+                    key={book.id}
+                    book={book}
+                    fromShelf={fromShelf}
+                    otherShelves={otherShelves}
+                    onMove={onMove}
+                    onRemove={onRemove}
+                    stacked={stacked}
+                  />
+                ))}
+              </div>
+            )}
             <div className="cabinet-board" aria-hidden="true" />
           </div>
         ) : (
