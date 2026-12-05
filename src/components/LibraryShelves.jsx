@@ -15,9 +15,6 @@ import BookSpine from './BookSpine.jsx';
 import { Trash } from './icons.jsx';
 import { SHELVES, SHELF_LABELS } from '../libraryManager.js';
 
-// Maximum books per horizontal pile. Additional piles are created side-by-side
-// so the shelf grows horizontally (like a real library) rather than infinitely
-// downward.
 const MAX_STACK = 6;
 
 function chunkBooks(books, size) {
@@ -57,15 +54,28 @@ function ShelfRow({ shelfKey, label, count, subtitle, children, onDropMove }) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
+      {/* Brass label plate */}
       <div className="lib-shelf-label-bar">
         <span className="lib-shelf-label">{label}</span>
         <span className="lib-shelf-count">{count}</span>
         {subtitle && <span className="lib-shelf-subtitle">{subtitle}</span>}
       </div>
+
+      {/* The recessed alcove behind the books */}
       <div className="lib-shelf-surface">
+        {/* Subtle top lighting gradient */}
+        <div className="lib-shelf-glow" aria-hidden="true" />
         {children}
       </div>
+
+      {/* The wooden plank — books rest on its top edge */}
       <div className="lib-shelf-plank" aria-hidden="true" />
+
+      {/* Decorative bracket support under the plank */}
+      <div className="lib-shelf-bracket" aria-hidden="true">
+        <div className="lib-bracket-left" />
+        <div className="lib-bracket-right" />
+      </div>
     </div>
   );
 }
@@ -81,7 +91,9 @@ export default function LibraryShelves({
 }) {
   return (
     <section className="library-shelves" aria-label="Library shelves view">
-      {/* Top shelf: Want to Read — cover cards */}
+      {/* Decorative top cornice */}
+      <div className="lib-cornice" aria-hidden="true" />
+
       <ShelfRow
         shelfKey={SHELVES.WANT}
         label="Want to Read"
@@ -112,7 +124,6 @@ export default function LibraryShelves({
         )}
       </ShelfRow>
 
-      {/* Middle shelf: Currently Reading — spines */}
       <ShelfRow
         shelfKey={SHELVES.READING}
         label="Currently Reading"
@@ -123,6 +134,8 @@ export default function LibraryShelves({
           <p className="lib-empty">No books here yet.</p>
         ) : (
           <div className="lib-spines">
+            {/* Left bookend */}
+            <div className="lib-bookend" aria-hidden="true" />
             {readingBooks.map((book) => (
               <BookSpine
                 key={book.id}
@@ -133,11 +146,12 @@ export default function LibraryShelves({
                 onRemove={onRemove}
               />
             ))}
+            {/* Right bookend */}
+            <div className="lib-bookend lib-bookend-right" aria-hidden="true" />
           </div>
         )}
       </ShelfRow>
 
-      {/* Bottom shelf: Finished — stacked */}
       <ShelfRow
         shelfKey={SHELVES.FINISHED}
         label="Finished"
@@ -167,6 +181,9 @@ export default function LibraryShelves({
           </div>
         )}
       </ShelfRow>
+
+      {/* Decorative baseboard */}
+      <div className="lib-baseboard" aria-hidden="true" />
     </section>
   );
 }

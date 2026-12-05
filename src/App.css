@@ -514,82 +514,235 @@ html, body {
 /* ---------- Library Shelves View ----------
    Structure per shelf:
      .lib-shelf (drop target + label)
-       > .lib-shelf-label-bar (label + count)
-       > .lib-shelf-surface (the recessed area behind books)
+       > .lib-shelf-label-bar (brass label plate)
+       > .lib-shelf-surface (the recessed alcove behind books)
+         > .lib-shelf-glow (ambient top lighting)
          > children (covers / spines / stack)
        > .lib-shelf-plank (the wooden board — books rest directly on top)
+       > .lib-shelf-bracket (decorative support brackets under the plank)
 
    The plank is a normal flow element (not absolute) that sits below
    the surface. The surface has padding-bottom: 0 so books touch the
    plank's top edge. The plank's own box-shadow creates the drop-off. */
+
+/* Richer wood-grain texture used only in the library view */
+
 .library-shelves {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
-  padding: 2rem 2rem 2.75rem;
-  background: linear-gradient(90deg, #24150b, #422816 6%, #332012 94%, #201208);
-  background-image: var(--wood-grain), linear-gradient(90deg, #24150b, #422816 6%, #332012 94%, #201208);
-  border: 12px solid #24150b;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 2px rgba(181,126,67,0.26), inset 0 0 40px rgba(0,0,0,0.55), 0 10px 25px rgba(36,19,7,0.32);
+  gap: 0;
+  padding: 0 2.5rem 2.75rem;
+  background:
+    linear-gradient(180deg, #3a2415 0%, #2a1a0e 30%, #241509 100%),
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px,
+      rgba(196,139,72,0.06) 2px, rgba(196,139,72,0.06) 5px,
+      rgba(0,0,0,0.07) 6px, rgba(0,0,0,0.07) 8px,
+      rgba(220,165,92,0.04) 9px, rgba(220,165,92,0.04) 14px,
+      rgba(0,0,0,0.05) 15px, rgba(0,0,0,0.05) 18px,
+      rgba(200,145,78,0.03) 19px, rgba(200,145,78,0.03) 24px
+    ),
+    linear-gradient(180deg, #3a2415, #2a1a0e);
+  border: 14px solid #1c1208;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 3px rgba(181,126,67,0.18),
+    inset 0 0 60px rgba(0,0,0,0.6),
+    0 12px 30px rgba(28,16,6,0.4);
 }
+/* Vertical wood side panels (bookcase uprights) */
 .library-shelves::before, .library-shelves::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 20px;
-  background: var(--wood-plank);
-  background-image: var(--wood-grain), var(--wood-plank);
-  box-shadow: inset 2px 0 rgba(255,209,141,0.13), inset -3px 0 rgba(0,0,0,0.3), 3px 0 8px rgba(0,0,0,0.3);
+  width: 24px;
+  background: linear-gradient(90deg, #4d2f18, #6b4527 40%, #4d2f18 80%, #382210);
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px,
+      rgba(210,150,80,0.07) 2px, rgba(210,150,80,0.07) 6px,
+      rgba(0,0,0,0.08) 7px, rgba(0,0,0,0.08) 11px
+    ),
+    linear-gradient(90deg, #4d2f18, #6b4527 40%, #4d2f18 80%, #382210);
+  box-shadow:
+    inset 2px 0 0 rgba(255,209,141,0.15),
+    inset -3px 0 4px rgba(0,0,0,0.35),
+    4px 0 12px rgba(0,0,0,0.3);
+  z-index: 5;
 }
-.library-shelves::before { left: 0; }
-.library-shelves::after { right: 0; }
+.library-shelves::before { left: 0; border-radius: 4px 0 0 4px; }
+.library-shelves::after { right: 0; border-radius: 0 4px 4px 0; box-shadow: inset -2px 0 0 rgba(255,209,141,0.15), inset 3px 0 4px rgba(0,0,0,0.35), -4px 0 12px rgba(0,0,0,0.3); }
+
+/* Top cornice — a decorative molding strip */
+.lib-cornice {
+  height: 28px;
+  margin: 0 -2.5rem 0;
+  background: linear-gradient(180deg, #6b4527 0%, #523619 40%, #3a2412 100%);
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px,
+      rgba(210,150,80,0.06) 2px, rgba(210,150,80,0.06) 5px,
+      rgba(0,0,0,0.06) 6px, rgba(0,0,0,0.06) 9px
+    ),
+    linear-gradient(180deg, #6b4527, #523619 40%, #3a2412);
+  border-bottom: 3px solid #2a1a0e;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 2px 0 rgba(255,200,130,0.2), inset 0 -3px 5px rgba(0,0,0,0.3), 0 3px 6px rgba(0,0,0,0.3);
+}
+
+/* Baseboard — decorative bottom molding */
+.lib-baseboard {
+  height: 22px;
+  margin: 0 -2.5rem -2.75rem;
+  background: linear-gradient(180deg, #523619 0%, #3a2412 60%, #2a1a0e 100%);
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px,
+      rgba(210,150,80,0.06) 2px, rgba(210,150,80,0.06) 5px,
+      rgba(0,0,0,0.06) 6px, rgba(0,0,0,0.06) 9px
+    ),
+    linear-gradient(180deg, #523619, #3a2412 60%, #2a1a0e);
+  border-top: 3px solid #6b4527;
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 2px 0 rgba(255,200,130,0.15), 0 -2px 5px rgba(0,0,0,0.2);
+}
+
 .lib-shelf {
   position: relative;
   transition: filter 0.15s;
+  padding: 1.1rem 0 0;
 }
-.lib-shelf-drag-over { filter: brightness(1.18); }
+.lib-shelf + .lib-shelf { border-top: 1px solid rgba(255,200,130,0.08); }
+.lib-shelf-drag-over { filter: brightness(1.2); }
+.lib-shelf-drag-over .lib-shelf-surface {
+  box-shadow: inset 0 0 0 2px rgba(15,118,110,0.3), inset 0 7px 12px rgba(0,0,0,0.25), inset 0 0 30px rgba(15,118,110,0.12);
+}
+
+/* Brass label plate */
 .lib-shelf-label-bar {
   display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 0.7rem 0.35rem;
-  color: #f4dfbf;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.65rem 0.5rem;
+  padding: 0.3rem 0.7rem;
+  background: linear-gradient(180deg, #c9a04e 0%, #a87d32 50%, #8a6422 100%);
+  border: 1px solid #5e4418;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255,235,180,0.4), inset 0 -1px 0 rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.35);
+  width: fit-content;
 }
-.lib-shelf-label { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; }
-.lib-shelf-count { min-width: 24px; padding: 0.05rem 0.45rem; border: 1px solid rgba(246,220,182,0.3); border-radius: 999px; color: #ead0a8; background: rgba(0,0,0,0.22); font-size: 0.78rem; text-align: center; }
-.lib-shelf-subtitle { color: #cfb48c; font-size: 0.8rem; }
+.lib-shelf-label {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2a1a08;
+  text-shadow: 0 1px 0 rgba(255,235,180,0.35);
+  letter-spacing: 0.02em;
+}
+.lib-shelf-count {
+  min-width: 22px;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgba(42,26,8,0.4);
+  border-radius: 999px;
+  color: #2a1a08;
+  background: rgba(255,235,180,0.25);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+.lib-shelf-subtitle { color: #4a3414; font-size: 0.72rem; font-style: italic; }
 
-/* The recessed area behind the books — no bottom padding so books
-   sit flush on the plank below. */
+/* The recessed alcove — darker interior behind the books.
+   No bottom padding so books sit flush on the plank below. */
 .lib-shelf-surface {
   position: relative;
-  min-height: 130px;
-  padding: 0.7rem 1rem 0;
-  background: linear-gradient(180deg, rgba(25,13,6,0.55), rgba(48,27,14,0.76));
-  border-left: 5px solid rgba(25,13,6,0.72);
-  border-right: 5px solid rgba(25,13,6,0.72);
-  box-shadow: inset 0 7px 12px rgba(0,0,0,0.25);
+  min-height: 140px;
+  padding: 0.8rem 1rem 0;
+  background:
+    linear-gradient(180deg, rgba(18,9,4,0.7) 0%, rgba(35,20,10,0.55) 50%, rgba(50,30,16,0.45) 100%);
+  border-left: 6px solid #2a1a0e;
+  border-right: 6px solid #2a1a0e;
+  box-shadow:
+    inset 0 8px 14px rgba(0,0,0,0.3),
+    inset 0 -1px 0 rgba(255,200,130,0.06);
 }
 
-/* The wooden plank — the physical shelf. Books rest on its top edge. */
+/* Ambient top lighting — subtle warm glow from above */
+.lib-shelf-glow {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 30px;
+  background: linear-gradient(180deg, rgba(255,200,130,0.06), transparent);
+  pointer-events: none;
+}
+
+/* The wooden plank — the physical shelf board.
+   Books rest on its top edge. Multiple layered gradients create
+   the wood grain, edge bevel, and shadow drop-off. */
 .lib-shelf-plank {
   position: relative;
-  z-index: 2;
-  height: 22px;
-  margin: 0 -0.7rem;
-  background: var(--wood-plank-top);
-  background-image: var(--wood-grain), var(--wood-plank-top);
-  border: 1px solid #2a180c;
-  border-radius: 3px;
+  z-index: 3;
+  height: 24px;
+  margin: 0 -1rem;
+  background:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px,
+      rgba(210,150,80,0.08) 2px, rgba(210,150,80,0.08) 5px,
+      rgba(0,0,0,0.06) 6px, rgba(0,0,0,0.06) 9px,
+      rgba(225,170,95,0.05) 10px, rgba(225,170,95,0.05) 15px,
+      rgba(0,0,0,0.04) 16px, rgba(0,0,0,0.04) 20px
+    ),
+    linear-gradient(180deg, #b07a40 0%, #8a5a2a 22%, #6e4520 55%, #4e2f14 100%);
+  border-top: 1px solid #c08850;
+  border-bottom: 2px solid #1c1208;
+  border-radius: 2px;
   box-shadow:
-    0 6px 10px rgba(0,0,0,0.47),
-    inset 0 -2px 3px rgba(0,0,0,0.3),
-    inset 0 2px 2px rgba(255,213,148,0.22),
-    0 2px 0 #1e1109;
+    0 8px 12px rgba(0,0,0,0.5),
+    inset 0 2px 0 rgba(255,210,140,0.25),
+    inset 0 -3px 4px rgba(0,0,0,0.35),
+    0 3px 0 #1c1208,
+    0 5px 0 rgba(0,0,0,0.15);
+}
+
+/* Decorative bracket supports under each plank */
+.lib-shelf-bracket {
+  position: relative;
+  height: 14px;
+  margin: 0 -1rem;
+}
+.lib-bracket-left, .lib-bracket-right {
+  position: absolute;
+  top: -2px;
+  width: 32px;
+  height: 14px;
+  background: linear-gradient(180deg, #523619, #3a2412);
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px,
+      rgba(210,150,80,0.06) 2px, rgba(210,150,80,0.06) 5px
+    ),
+    linear-gradient(180deg, #523619, #3a2412);
+  border: 1px solid #1c1208;
+  border-top: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.lib-bracket-left {
+  left: 1rem;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+}
+.lib-bracket-right {
+  right: 1rem;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 100%);
 }
 
 /* Covers on the top shelf — bottom-aligned so they rest on the plank */
@@ -598,11 +751,25 @@ html, body {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.8rem;
-  min-height: 130px;
+  min-height: 140px;
   padding: 0.7rem 0 0;
 }
-.lib-covers .book-card { width: 140px; padding: 0.65rem; background: #f6eddf; border-color: #9a7047; box-shadow: 0 4px 8px rgba(0,0,0,0.42); }
-.lib-covers .book-cover { margin-bottom: 0.4rem; }
+.lib-covers .book-card {
+  width: 140px;
+  padding: 0.65rem;
+  background: #f6eddf;
+  border-color: #9a7047;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.3),
+    0 6px 12px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  border-radius: 3px;
+}
+.lib-covers .book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.lib-covers .book-cover { margin-bottom: 0.4rem; border-radius: 2px; }
 .lib-covers .book-title { font-size: 0.84rem; }
 .lib-covers .book-author, .lib-covers .book-pages { font-size: 0.7rem; }
 .lib-covers .book-actions { margin-top: 0.45rem; }
@@ -613,22 +780,56 @@ html, body {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 5px;
-  min-height: 130px;
+  min-height: 140px;
   padding: 0.7rem 0.5rem 0;
 }
-.lib-spines .book-spine.standing { box-shadow: inset 1px 0 rgba(255,255,255,0.18), inset -1px 0 rgba(0,0,0,0.25), 2px 5px 8px rgba(0,0,0,0.6); }
+.lib-spines .book-spine.standing {
+  box-shadow:
+    inset 1px 0 0 rgba(255,255,255,0.18),
+    inset -1px 0 0 rgba(0,0,0,0.25),
+    1px 3px 5px rgba(0,0,0,0.5),
+    3px 6px 10px rgba(0,0,0,0.35);
+}
+
+/* Decorative bookends flanking the standing spines */
+.lib-bookend {
+  width: 10px;
+  align-self: stretch;
+  min-height: 120px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #3a2412, #5e4427 50%, #3a2412);
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px,
+      rgba(210,150,80,0.06) 2px, rgba(210,150,80,0.06) 5px
+    ),
+    linear-gradient(90deg, #3a2412, #5e4427 50%, #3a2412);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255,200,130,0.15), 2px 3px 6px rgba(0,0,0,0.4);
+}
+.lib-bookend-right {
+  background: linear-gradient(90deg, #3a2412, #5e4427 50%, #3a2412);
+}
 
 /* Multiple piles on the bottom library shelf, side-by-side */
 .lib-stack-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 18px;
-  min-height: 130px;
+  gap: 20px;
+  min-height: 140px;
   padding: 0.7rem 0.5rem 0;
 }
 /* A single pile within the library shelf */
 .lib-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; }
+.lib-stack .book-spine.stacked {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.16),
+    inset 0 -1px 0 rgba(0,0,0,0.22),
+    0 2px 4px rgba(0,0,0,0.4),
+    0 4px 8px rgba(0,0,0,0.3);
+}
 .lib-empty { margin: 0; padding: 2.5rem 0.5rem; color: #cdb28c; text-align: center; font-style: italic; }
 
 /* ---------- Footer / responsive ---------- */
@@ -636,7 +837,8 @@ html, body {
 .app-footer p { margin: 0; }
 @media (max-width: 800px) {
   .app-mode-toggle button { padding-inline: 0.65rem; font-size: 0.78rem; }
-  .library-shelves { padding: 1.5rem 1rem 2rem; }
+  .library-shelves { padding: 0 1.5rem 2rem; }
+  .lib-cornice, .lib-baseboard { margin: 0 -1.5rem; }
   .lib-covers .book-card { width: 126px; }
 }
 @media (max-width: 680px) {
@@ -644,8 +846,11 @@ html, body {
   .header-controls { width: 100%; }
   .app-mode-toggle { width: 100%; }
   .app-mode-toggle button { flex: 1; }
-  .library-shelves { border-width: 8px; gap: 2rem; }
+  .library-shelves { border-width: 10px; padding: 0 1rem 1.5rem; }
+  .lib-cornice, .lib-baseboard { margin: 0 -1rem; }
   .lib-stack-row { gap: 12px; }
+  .lib-shelf-plank { margin: 0 -0.5rem; }
+  .lib-shelf-surface { padding: 0.6rem 0.5rem 0; }
 }
 @media (max-width: 520px) {
   .app { padding: 1rem; }
@@ -655,4 +860,5 @@ html, body {
   .lib-covers { gap: 0.55rem; }
   .lib-covers .book-card { width: calc(50% - 0.3rem); }
   .spine-title { font-size: 0.66rem; max-height: 140px; }
+  .lib-bookend { min-height: 90px; width: 8px; }
 }
